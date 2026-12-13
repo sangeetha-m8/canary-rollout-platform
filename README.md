@@ -6,8 +6,7 @@ canary steps, Prometheus measures the canary's real error rate, and Argo
 Rollouts automatically aborts and rolls back a release that breaks it, with
 no human in the loop.
 
-<!-- After pushing, add the CI badge:
-![CI](https://github.com/<your-user>/canary-rollout-platform/actions/workflows/ci.yml/badge.svg) -->
+[![CI](https://github.com/sangeetha-m8/canary-rollout-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/sangeetha-m8/canary-rollout-platform/actions/workflows/ci.yml)
 
 ## Why I built this
 
