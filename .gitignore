@@ -1,0 +1,19 @@
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/kubeconfig
+infra/terraform/.terraform.lock.hcl.bak
+crash.log
+
+# Go
+app/orders-api
+app/orders-api.exe
+*.test
+coverage.out
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

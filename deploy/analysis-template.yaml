@@ -1,0 +1,27 @@
+# The release gate: the canary's 5xx ratio must stay under 5%.
+# Scoped to the canary's pod-template hash, so stable pods can't mask a bad build.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: error-rate
+spec:
+  args:
+    - name: canary-hash
+  metrics:
+    - name: canary-5xx-ratio
+      initialDelay: 30s # let Prometheus scrape the new pod at least twice
+      interval: 30s
+      failureLimit: 1
+      successCondition: result[0] < 0.05
+      provider:
+        prometheus:
+          address: http://kps-prometheus.monitoring.svc:9090
+          # "or vector(0)" keeps a healthy canary (zero 5xx series) from
+          # returning an empty result, which Argo would treat as an error.
+          query: |
+            (
+              sum(rate(http_requests_total{namespace="orders", rollouts_pod_template_hash="{{args.canary-hash}}", code=~"5.."}[1m]))
+              or vector(0)
+            )
+            /
+            sum(rate(http_requests_total{namespace="orders", rollouts_pod_template_hash="{{args.canary-hash}}"}[1m]))

@@ -1,0 +1,5 @@
+# Keep LF line endings in the repo and working copy, so shell snippets in
+# YAML, Dockerfiles and gofmt behave the same on Windows and Linux CI.
+* text=auto eol=lf
+*.png binary
+*.gif binary

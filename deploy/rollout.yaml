@@ -1,0 +1,69 @@
+# A Rollout replaces a Deployment. Without a service mesh, Argo Rollouts shifts
+# traffic by replica count: with 5 replicas, setWeight: 20 = 1 canary pod.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: orders-api
+spec:
+  replicas: 5
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+    spec:
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: orders-api
+          image: orders-api:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+  strategy:
+    canary:
+      # Background analysis runs for the whole rollout, starting once the first
+      # canary pod takes traffic. A single failed measurement aborts the rollout
+      # and Argo scales the canary back to zero -- the "automatic recovery" step.
+      analysis:
+        templates:
+          - templateName: error-rate
+        startingStep: 1
+        args:
+          - name: canary-hash
+            valueFrom:
+              podTemplateHashValue: Latest
+      steps:
+        - setWeight: 20
+        - pause: { duration: 60s }
+        - setWeight: 40
+        - pause: { duration: 90s }
+        - setWeight: 60
+        - pause: { duration: 90s }
+        - setWeight: 80
+        - pause: { duration: 60s }

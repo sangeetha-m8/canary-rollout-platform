@@ -1,0 +1,24 @@
+# Short, predictable names: the Prometheus service becomes kps-prometheus.monitoring.svc
+fullnameOverride: kps
+
+alertmanager:
+  enabled: false
+
+# Control-plane components that kind doesn't expose to scraping; disabling
+# them avoids permanently "down" targets in a local lab.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    # Pick up PodMonitors/ServiceMonitors from any namespace, not only ones
+    # labelled with this Helm release.
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
